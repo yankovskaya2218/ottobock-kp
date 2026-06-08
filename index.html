@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<!-- КП ОТТО БОКК - вариант 2, дизайн по образцу Ломбарда. Контент = «КП ОТТО БОКК v2.md». Manrope 400/600. -->
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QSOFT · ОТТО БОКК СЕРВИС</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --r1:#e11a26; --r2:#a3123c;
+    --grad:linear-gradient(100deg,#e11a26 0%,#a3123c 100%);
+    --coverg:linear-gradient(125deg,#e2121f 0%,#b30f33 52%,#7c0d35 100%);
+    --bg:#eeeef1; --ink:#1d1d20; --muted:#6c6e78; --hair:#e3e3ea; --rednum:#c20f33;
+    --band:230px;
+  }
+  *{ margin:0; padding:0; box-sizing:border-box; }
+  html,body{ height:100%; }
+  body{ font-family:'Manrope',sans-serif; background:#0d1018; color:var(--ink); overflow:hidden; font-weight:400; -webkit-font-smoothing:antialiased; }
+  #scaler{ position:fixed; inset:0; display:flex; align-items:center; justify-content:center; }
+  #stage{ width:1920px; height:1080px; position:relative; transform-origin:center center; flex:0 0 auto; }
+  .slide{ position:absolute; inset:0; background:var(--bg); display:flex; flex-direction:column; opacity:0; visibility:hidden; transition:opacity .4s ease; overflow:hidden; }
+  .slide.active{ opacity:1; visibility:visible; }
+  .progress{ position:absolute; top:0; left:0; height:4px; background:#fff; opacity:.5; transition:width .4s ease; z-index:5; }
+  .chrome{ position:absolute; bottom:34px; left:90px; right:90px; display:flex; justify-content:space-between; font-size:15px; color:var(--muted); letter-spacing:.04em; }
+  .slide.active .reveal{ animation:rise .5s ease both; }
+  .slide.active .reveal:nth-child(2){ animation-delay:.05s; }
+  .slide.active .reveal:nth-child(3){ animation-delay:.1s; }
+  @keyframes rise{ from{opacity:0; transform:translateY(16px);} to{opacity:1; transform:none;} }
+
+  /* ШАПКА-ПЛАШКА */
+  .band{ height:var(--band); background:var(--grad); display:flex; align-items:center; padding:0 90px; flex:0 0 auto; }
+  .band h2{ color:#fff; font-size:60px; font-weight:600; line-height:1.05; letter-spacing:-.01em; }
+  .body{ flex:1; padding:54px 90px 70px; display:flex; flex-direction:column; min-height:0; }
+  .subh{ font-size:40px; font-weight:600; line-height:1.15; max-width:1150px; margin-bottom:46px; }
+  .note{ font-size:19px; color:var(--muted); line-height:1.5; margin-top:26px; }
+  .note p{ margin-bottom:6px; }
+
+  /* ОБЛОЖКА / ФИНАЛ */
+  .cover{ background:var(--coverg); height:100%; padding:0 90px; display:flex; flex-direction:column; justify-content:center; position:relative; }
+  .cover h1{ color:#fff; font-size:96px; font-weight:600; line-height:1.03; letter-spacing:-.02em; }
+  .cover .sub{ color:rgba(255,255,255,.92); font-size:34px; margin-top:40px; line-height:1.3; max-width:1100px; }
+  .cover .url{ position:absolute; bottom:70px; left:90px; color:#fff; font-size:22px; }
+  .cover .wm{ position:absolute; bottom:64px; right:90px; color:#fff; font-size:40px; font-weight:600; letter-spacing:.05em; }
+
+  /* ЛЕВАЯ КРАСНАЯ КАРТОЧКА + СПИСОК */
+  .cardslide{ display:flex; gap:64px; padding:60px; height:100%; align-items:stretch; }
+  .lcard{ width:45%; background:var(--grad); border-radius:30px; padding:62px 54px; color:#fff; position:relative; overflow:hidden; flex:0 0 auto; }
+  .lcard::after{ content:""; position:absolute; right:-120px; bottom:-120px; width:520px; height:520px; border-radius:50%; background:radial-gradient(circle,rgba(255,255,255,.10),transparent 60%); }
+  .lcard h2{ font-size:54px; font-weight:600; line-height:1.06; letter-spacing:-.01em; position:relative; z-index:1; }
+  .lcard .foot{ position:absolute; left:54px; right:54px; bottom:54px; font-size:19px; line-height:1.5; color:rgba(255,255,255,.92); z-index:1; }
+  .rside{ flex:1; display:flex; flex-direction:column; justify-content:center; }
+  .ritem{ padding:24px 0; border-top:1px solid var(--hair); }
+  .ritem:first-child{ border-top:none; padding-top:0; }
+  .ritem .h{ font-size:28px; font-weight:600; line-height:1.2; }
+  .ritem .d{ font-size:19px; color:var(--muted); line-height:1.45; margin-top:9px; }
+
+  /* НУМЕРОВАННАЯ СЕТКА (Цели) */
+  .numgrid{ display:grid; grid-template-columns:1fr 1fr; gap:48px 90px; }
+  .numitem{ display:flex; gap:26px; }
+  .numitem .n{ font-size:52px; font-weight:600; color:var(--rednum); line-height:.85; min-width:48px; }
+  .numitem .h{ font-size:28px; font-weight:600; }
+  .numitem .d{ font-size:19px; color:var(--muted); line-height:1.45; margin-top:10px; max-width:540px; }
+
+  /* ТАЙМЛАЙН */
+  .tl{ display:flex; margin-top:30px; }
+  .tlcol{ flex:1; text-align:center; position:relative; padding:0 6px; }
+  .tlcol .n{ font-size:42px; font-weight:600; color:var(--rednum); line-height:1; height:52px; }
+  .tldot{ width:22px; height:22px; border-radius:50%; background:var(--rednum); margin:0 auto; position:relative; z-index:2; }
+  .tlcol::before{ content:""; position:absolute; left:0; right:0; top:62px; height:3px; background:#d9d9e0; z-index:1; }
+  .tllabel{ font-size:21px; font-weight:600; margin-top:22px; }
+  .tldesc{ font-size:16px; color:var(--muted); margin-top:8px; line-height:1.4; }
+
+  /* ТАБЛИЦА */
+  .dcard{ background:#fff; border-radius:20px; padding:6px 44px; box-shadow:0 8px 30px rgba(20,20,40,.05); }
+  .drow{ display:grid; grid-template-columns:1.05fr 1.05fr 2.1fr; gap:50px; padding:26px 0; border-top:1px solid var(--hair); align-items:start; }
+  .dhead{ border-top:none; }
+  .dhead .dc{ font-size:15px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); }
+  .drow .k{ font-size:23px; font-weight:600; line-height:1.22; }
+  .drow .mid{ font-size:19px; color:var(--muted); line-height:1.35; }
+  .drow .v{ font-size:19px; line-height:1.42; }
+
+  /* ГАНТ */
+  .gcard{ background:#fff; border-radius:20px; padding:30px 40px; box-shadow:0 8px 30px rgba(20,20,40,.05); }
+  .grow{ display:grid; grid-template-columns:300px repeat(7,1fr); align-items:center; gap:0 10px; padding:14px 0; border-top:1px solid var(--hair); }
+  .ghead{ border-top:none; }
+  .ghead .m{ background:#ececf0; border-radius:8px; padding:9px 0; text-align:center; font-size:15px; color:#555; }
+  .grow .gname{ font-size:20px; font-weight:600; }
+  .gbar{ height:32px; border-radius:9px; background:var(--grad); }
+
+  /* СТЕК + СХЕМА */
+  .stk{ display:flex; gap:60px; align-items:flex-start; }
+  .stk .left{ flex:.85; }
+  .grp{ margin-bottom:32px; }
+  .grp .gl{ font-size:24px; font-weight:600; color:var(--rednum); margin-bottom:12px; }
+  .grp .gv{ font-size:20px; line-height:1.5; }
+  .arch{ flex:1.25; background:#fff; border-radius:20px; padding:28px; box-shadow:0 8px 30px rgba(20,20,40,.05); }
+  .archtop{ display:flex; justify-content:center; }
+  .anode{ background:#111; color:#fff; border-radius:9px; padding:11px 26px; font-size:17px; font-weight:600; }
+  .aconn{ width:2px; height:20px; background:#cfcfd6; margin:6px auto; }
+  .abody{ display:flex; gap:24px; }
+  .abox{ flex:2; border:1.5px solid #e2e2ea; border-radius:14px; padding:20px; }
+  .abox .bt{ font-size:17px; font-weight:600; margin-bottom:14px; }
+  .tiles{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:9px; }
+  .tile{ background:#dbe8ff; border:1px solid #b9d2ff; border-radius:7px; padding:11px 6px; font-size:13px; text-align:center; }
+  .aside{ flex:1; border:1.5px dashed #c9cede; border-radius:14px; padding:20px; }
+  .aside .bt{ font-size:15px; color:var(--muted); margin-bottom:13px; }
+  .chip{ background:#ffe6c4; border:1px solid #ffd29a; border-radius:8px; padding:10px 14px; font-size:15px; margin-bottom:9px; }
+
+  /* ОРГСТРУКТУРА */
+  .org{ display:flex; flex-direction:column; align-items:center; }
+  .obox{ background:var(--grad); color:#fff; border-radius:12px; padding:16px 30px; font-size:20px; font-weight:600; text-align:center; }
+  .obox.top{ background:#111; }
+  .oconn{ width:2px; height:28px; background:#c9a9b2; }
+  .oline{ height:2px; background:#c9a9b2; }
+  .orow{ display:flex; gap:22px; justify-content:center; }
+
+  /* КАРТОЧКИ КЕЙСОВ */
+  .cards{ display:grid; grid-template-columns:repeat(3,1fr); gap:30px; }
+  .ccard{ background:#fff; border-radius:20px; padding:34px; box-shadow:0 8px 30px rgba(20,20,40,.05); display:flex; flex-direction:column; gap:18px; min-height:430px; }
+  .ccard .badge{ align-self:flex-start; font-size:16px; font-weight:600; padding:9px 18px; border-radius:999px; background:#fbe3e8; color:var(--rednum); }
+  .ccard .cl{ font-size:14px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); }
+  .ccard .cv{ font-size:20px; line-height:1.4; margin-top:6px; }
+  .ccard .expl{ font-size:17px; color:var(--muted); line-height:1.45; margin-top:auto; }
+
+  .pts{ list-style:none; display:flex; flex-direction:column; gap:24px; max-width:1400px; }
+  .pts li{ font-size:21px; line-height:1.45; padding-left:34px; position:relative; }
+  .pts li::before{ content:""; position:absolute; left:0; top:10px; width:12px; height:12px; background:var(--rednum); border-radius:3px; }
+
+  .center{ flex:1; display:flex; flex-direction:column; justify-content:center; }
+
+  @media print{
+    @page{ size:20in 11.25in; margin:0; }
+    html,body{ overflow:visible !important; background:#fff !important; height:auto !important; }
+    #scaler{ position:static !important; display:block !important; }
+    #stage{ transform:none !important; position:static !important; width:1920px !important; height:auto !important; }
+    .slide{ position:relative !important; inset:auto !important; opacity:1 !important; visibility:visible !important; width:1920px !important; height:1080px !important; page-break-after:always; break-after:page; overflow:hidden; }
+    .slide:last-child{ page-break-after:auto; break-after:auto; }
+    .slide .reveal{ animation:none !important; opacity:1 !important; transform:none !important; }
+    .progress{ display:none !important; }
+  }
+</style>
+</head>
+<body>
+<div id="scaler"><div id="stage">
+
+  <!-- 1. ОБЛОЖКА -->
+  <section class="slide">
+    <div class="cover">
+      <h1 class="reveal">QSOFT&nbsp;×<br>ОТТО&nbsp;БОКК&nbsp;СЕРВИС</h1>
+      <div class="sub reveal">Разработка интернет-магазина технических средств реабилитации</div>
+    </div>
+    <div class="url">www.qsoft.ru</div>
+  </section>
+
+  <!-- 2. ЦЕЛИ -->
+  <section class="slide">
+    <div class="band"><h2>Цели проекта</h2></div>
+    <div class="body">
+      <div class="subh reveal">Магазин прямых продаж, удобный покупателю<br>и&nbsp;устойчивый к&nbsp;нагрузке</div>
+      <div class="numgrid reveal">
+        <div class="numitem"><div class="n">1</div><div><div class="h">Прямые онлайн-продажи</div><div class="d">Сайт принимает и&nbsp;проводит заказ без обязательного звонка менеджера</div></div></div>
+        <div class="numitem"><div class="n">2</div><div><div class="h">Меньше зависимости от&nbsp;маркетплейсов</div><div class="d">Выручка и&nbsp;клиенты возвращаются в&nbsp;собственный канал</div></div></div>
+        <div class="numitem"><div class="n">3</div><div><div class="h">Понятный путь покупки</div><div class="d">Подбор, заказ, оплата сертификатом и&nbsp;отслеживание в&nbsp;одном месте</div></div></div>
+        <div class="numitem"><div class="n">4</div><div><div class="h">Прозрачные интеграции</div><div class="d">Связки с&nbsp;1С, CRM, оплатой и&nbsp;доставкой фиксируем до&nbsp;старта разработки</div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. КЛЮЧЕВЫЕ ЗОНЫ -->
+  <section class="slide">
+    <div class="cardslide">
+      <div class="lcard reveal"><h2>Ключевые зоны проработки решения</h2></div>
+      <div class="rside reveal">
+        <div class="ritem"><div class="h">Оплата госсертификатом</div><div class="d">Полная и&nbsp;частичная с&nbsp;доплатой, безналичный расчёт как альтернатива; встраиваем в&nbsp;оформление</div></div>
+        <div class="ritem"><div class="h">Три формы заказа</div><div class="d">Стандартное, с&nbsp;опциями и&nbsp;индивидуальное оформляются по&nbsp;своей логике</div></div>
+        <div class="ritem"><div class="h">Интеграция с&nbsp;1С&nbsp;ERP</div><div class="d">Товары, цены, остатки и&nbsp;заказы; самый объёмный узел проекта</div></div>
+        <div class="ritem"><div class="h">«Честный знак»</div><div class="d">Учёт оборота маркированных ТСР; режим уточняем на&nbsp;обследовании</div></div>
+        <div class="ritem"><div class="h">Тестирование и&nbsp;приёмка</div><div class="d">Проверяем на&nbsp;устройствах и&nbsp;в&nbsp;браузерах, фиксируем условия готовности до&nbsp;разработки</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. ПОДХОД -->
+  <section class="slide">
+    <div class="cardslide">
+      <div class="lcard reveal">
+        <h2>Идём от&nbsp;бизнес-цели и&nbsp;пути покупателя</h2>
+        <div class="foot"><p>&rarr; Продуктовый подход, а&nbsp;не&nbsp;сборка по&nbsp;списку функций.</p><p>&rarr; Долгосрочное партнёрство после запуска.</p></div>
+      </div>
+      <div class="rside reveal">
+        <div class="ritem"><div class="h">Проектируем до&nbsp;разработки</div><div class="d">Фиксируем интеграции и&nbsp;сценарии на&nbsp;обследовании, до&nbsp;написания кода</div></div>
+        <div class="ritem"><div class="h">Опираемся на&nbsp;путь покупателя</div><div class="d">Решения по&nbsp;интерфейсу строим вокруг сценария покупки</div></div>
+        <div class="ritem"><div class="h">Развиваем после запуска</div><div class="d">Сопровождаем и&nbsp;улучшаем магазин, а&nbsp;не&nbsp;сдаём по&nbsp;ТЗ и&nbsp;расходимся</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. СТЕК + СХЕМА -->
+  <section class="slide">
+    <div class="band"><h2>Технологический стек и&nbsp;схема проекта</h2></div>
+    <div class="body">
+      <div class="stk reveal">
+        <div class="left">
+          <div class="grp"><div class="gl">Платформа</div><div class="gv">1С-Битрикс, редакция Бизнес</div></div>
+          <div class="grp"><div class="gl">Frontend</div><div class="gv">HTML + CSS</div></div>
+          <div class="grp"><div class="gl">Интеграции</div><div class="gv">1С (двусторонний обмен), CRM,<br>эквайринг PayKeeper, СДЕК,<br>Честный знак, SMTP</div></div>
+        </div>
+        <div class="arch">
+          <div class="archtop"><div class="anode">Пользователь</div></div>
+          <div class="aconn"></div>
+          <div class="abody">
+            <div class="abox">
+              <div class="bt">1С-Битрикс</div>
+              <div class="tiles">
+                <div class="tile">Главная</div><div class="tile">Каталог</div><div class="tile">Карточка</div>
+                <div class="tile">Корзина</div><div class="tile">Оформление</div><div class="tile">Личный кабинет</div>
+                <div class="tile">Статьи</div><div class="tile">Контакты</div><div class="tile">Сервис-центры</div>
+              </div>
+            </div>
+            <div class="aside">
+              <div class="bt">Интегрируемые сервисы</div>
+              <div class="chip">1С ERP</div>
+              <div class="chip">CRM</div>
+              <div class="chip">PayKeeper</div>
+              <div class="chip">СДЕК</div>
+              <div class="chip">Честный знак</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="note reveal"><p>&rarr; Демо-схема архитектуры.</p><p>&rarr; Финальная версия&nbsp;- на&nbsp;этапе проектирования.</p></div>
+    </div>
+  </section>
+
+  <!-- 6. ЭТАП 1 -->
+  <section class="slide">
+    <div class="cardslide">
+      <div class="lcard reveal">
+        <h2>Этап 1.<br>Проектирование</h2>
+        <div class="foot"><p>&rarr; Единая картина проекта до&nbsp;старта разработки.</p><p>&rarr; Фиксируем ТЗ, сценарии, интеграции и&nbsp;приёмку.</p></div>
+      </div>
+      <div class="rside reveal">
+        <div class="ritem"><div class="h">Сценарии и&nbsp;требования</div><div class="d">Описываем ключевые сценарии, фиксируем функциональные требования и&nbsp;статусные модели заказов</div></div>
+        <div class="ritem"><div class="h">Архитектура и&nbsp;ТЗ</div><div class="d">Рамки проекта, верхнеуровневое ТЗ, задание на&nbsp;дизайн; модель данных, потоки данных, ИТ-ландшафт; политика безопасности и&nbsp;резервного копирования</div></div>
+        <div class="ritem"><div class="h">Спецификации интеграций</div><div class="d">Контракты на&nbsp;интеграцию с&nbsp;1С&nbsp;ERP и&nbsp;CRM</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. ПУТЬ ПОКУПАТЕЛЯ -->
+  <section class="slide">
+    <div class="band"><h2>Путь покупателя</h2></div>
+    <div class="body">
+      <div class="subh reveal">Воронка&nbsp;- от&nbsp;интереса до&nbsp;повторной покупки</div>
+      <div class="tl reveal">
+        <div class="tlcol"><div class="n">1</div><div class="tldot"></div><div class="tllabel">Осведомлённость</div><div class="tldesc">Узнаёт о&nbsp;магазине и&nbsp;каталоге</div></div>
+        <div class="tlcol"><div class="n">2</div><div class="tldot"></div><div class="tllabel">Интерес</div><div class="tldesc">Изучает товары и&nbsp;помощь в&nbsp;подборе</div></div>
+        <div class="tlcol"><div class="n">3</div><div class="tldot"></div><div class="tllabel">Рассмотрение</div><div class="tldesc">Сравнивает варианты, цену и&nbsp;условия</div></div>
+        <div class="tlcol"><div class="n">4</div><div class="tldot"></div><div class="tllabel">Намерение</div><div class="tldesc">Выбирает изделие и&nbsp;способ оплаты</div></div>
+        <div class="tlcol"><div class="n">5</div><div class="tldot"></div><div class="tllabel">Покупка</div><div class="tldesc">Оформляет заказ и&nbsp;оплачивает</div></div>
+        <div class="tlcol"><div class="n">6</div><div class="tldot"></div><div class="tllabel">После покупки</div><div class="tldesc">Получает доставку и&nbsp;поддержку</div></div>
+        <div class="tlcol"><div class="n">7</div><div class="tldot"></div><div class="tllabel">Лояльность</div><div class="tldesc">Возвращается за&nbsp;повторной покупкой</div></div>
+      </div>
+      <div class="note reveal"><p>&rarr; Общий e-com фреймворк.</p><p>&rarr; Конкретные сценарии прорабатываем на&nbsp;проектировании.</p></div>
+    </div>
+  </section>
+
+  <!-- 8. ЭТАП 2 ДИЗАЙН -->
+  <section class="slide">
+    <div class="cardslide">
+      <div class="lcard reveal">
+        <h2>Этап 2.<br>Дизайн</h2>
+        <div class="foot"><p>&rarr; Акцент на&nbsp;мобильной версии (по&nbsp;ТЗ).</p><p>&rarr; Демо-концепцию ключевого экрана покажем отдельно.</p></div>
+      </div>
+      <div class="rside reveal">
+        <div class="ritem"><div class="h">Концепция и&nbsp;макеты</div><div class="d">1-2 варианта дизайн-концепции на&nbsp;ключевых страницах; после согласования&nbsp;- макеты для десктопа и&nbsp;адаптив для мобильной версии</div></div>
+        <div class="ritem"><div class="h">UI-kit</div><div class="d">Справочник элементов интерфейса и&nbsp;правила использования (Figma)</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. ЭТАП 3 РАЗРАБОТКА -->
+  <section class="slide">
+    <div class="cardslide">
+      <div class="lcard reveal">
+        <h2>Этап 3.<br>Разработка сайта и&nbsp;ЛК</h2>
+        <div class="foot"><p>&rarr; Все разделы и&nbsp;функционал из&nbsp;ТЗ.</p></div>
+      </div>
+      <div class="rside reveal" style="justify-content:flex-start; padding-top:8px;">
+        <div class="ritem"><div class="h">Каталог и&nbsp;карточки</div><div class="d">Кресла-коляски (активные, ручные, электро), детские (активные, электро, ДЦП, ходунки), аксессуары; характеристики, опции, бланк заказа, наличие</div></div>
+        <div class="ritem"><div class="h">Оформление и&nbsp;оплата</div><div class="d">Корзина, три формы заказа, оплата сертификатом и&nbsp;безналом (PayKeeper), доставка СДЕК</div></div>
+        <div class="ritem"><div class="h">Личный кабинет и&nbsp;контент</div><div class="d">Профиль, история и&nbsp;статусы заказов, уведомления, регистрация; бланки, сервис-центры, статьи, инфоматериалы, контакты, SEO</div></div>
+        <div class="ritem"><div class="h">По&nbsp;согласованию</div><div class="d">Чат, интеграция маркетплейсов, расширенная аналитика&nbsp;- объём уточняем на&nbsp;проектировании</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10. ДЕТАЛИЗАЦИЯ - ЭТАПЫ -->
+  <section class="slide">
+    <div class="band"><h2>Детализация объёма работ&nbsp;- этапы</h2></div>
+    <div class="body">
+      <div class="dcard reveal">
+        <div class="drow dhead"><div class="dc">Направление</div><div class="dc">Как в&nbsp;ТЗ</div><div class="dc">Наше решение</div></div>
+        <div class="drow"><div class="k">Проектирование</div><div class="mid">Указан как этап</div><div class="v">Сценарии и&nbsp;CJM, спецификации интеграций, модель данных, DFD, ИТ-ландшафт, политика безопасности</div></div>
+        <div class="drow"><div class="k">Качество и&nbsp;безопасность</div><div class="mid">Требования названы (раздел 4)</div><div class="v">ИБ-обвязка, защита ПДн (данные о&nbsp;здоровье&nbsp;- спец-категория), резервное копирование, отказоустойчивость, нагрузочное тестирование</div></div>
+        <div class="drow"><div class="k">Подготовка инфраструктуры</div><div class="mid">Не&nbsp;детализировано</div><div class="v">Окружения DEV/STAGE/PROD, миграции БД, ролевая модель, SMTP</div></div>
+        <div class="drow"><div class="k">Внедрение и&nbsp;релиз</div><div class="mid">Запуск + гарантия 3&nbsp;мес</div><div class="v">PROD-окружение, пользовательская документация, релиз, гарантийная поддержка</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11. ДЕТАЛИЗАЦИЯ - ФУНКЦИОНАЛ -->
+  <section class="slide">
+    <div class="band"><h2>Детализация объёма работ&nbsp;- функционал</h2></div>
+    <div class="body">
+      <div class="dcard reveal">
+        <div class="drow dhead"><div class="dc">Функционал</div><div class="dc">Как в&nbsp;ТЗ</div><div class="dc">Наше решение</div></div>
+        <div class="drow"><div class="k">Оплата сертификатом</div><div class="mid">Полная, частичная + доплата</div><div class="v">Встраиваем в&nbsp;оформление, безнал как альтернатива, статусы оплаты, расчёт доплаты</div></div>
+        <div class="drow"><div class="k">Подбор изделия</div><div class="mid">Конфигурирование параметров</div><div class="v">Три формы заказа под типы товаров; параметры на&nbsp;форме. Трактовку «конфигуратор vs&nbsp;форма» уточняем на&nbsp;обследовании</div></div>
+        <div class="drow"><div class="k">«Честный знак»</div><div class="mid">Ключевая особенность</div><div class="v">Учёт оборота маркированных ТСР; режим (разрешительный?) уточняем на&nbsp;обследовании</div></div>
+      </div>
+      <div class="note reveal"><p>&rarr; Полный объём&nbsp;- в&nbsp;составе этапов 1 и&nbsp;3.</p></div>
+    </div>
+  </section>
+
+  <!-- 12. СРОКИ -->
+  <section class="slide">
+    <div class="band"><h2>Сроки реализации</h2></div>
+    <div class="body">
+      <div class="gcard reveal">
+        <div class="grow ghead"><div></div><div class="m">Месяц 1</div><div class="m">2</div><div class="m">3</div><div class="m">4</div><div class="m">5</div><div class="m">6</div><div class="m">7</div></div>
+        <div class="grow"><div class="gname">Проектирование</div><div class="gbar" style="grid-column:2/3;"></div></div>
+        <div class="grow"><div class="gname">Дизайн</div><div class="gbar" style="grid-column:3/4;"></div></div>
+        <div class="grow"><div class="gname">Разработка сайта и&nbsp;ЛК</div><div class="gbar" style="grid-column:4/7;"></div></div>
+        <div class="grow"><div class="gname">Интеграции</div><div class="gbar" style="grid-column:5/7;"></div></div>
+        <div class="grow"><div class="gname">Тестирование</div><div class="gbar" style="grid-column:7/8;"></div></div>
+        <div class="grow"><div class="gname">Внедрение и&nbsp;релиз</div><div class="gbar" style="grid-column:8/9;"></div></div>
+      </div>
+      <div class="note reveal"><p>&rarr; Ориентировочная последовательность; точные сроки&nbsp;- после декомпозиции.</p></div>
+    </div>
+  </section>
+
+  <!-- 13. СТОИМОСТЬ -->
+  <section class="slide">
+    <div class="band"><h2>Стоимость проекта</h2></div>
+    <div class="body">
+      <div class="dcard reveal" style="padding:6px 44px;">
+        <div class="drow dhead" style="grid-template-columns:1fr 2fr;"><div class="dc">Блок</div><div class="dc">Условие</div></div>
+        <div class="drow" style="grid-template-columns:1fr 2fr;"><div class="k">Проектирование</div><div class="v">Фиксированная цена</div></div>
+        <div class="drow" style="grid-template-columns:1fr 2fr;"><div class="k">Разработка</div><div class="v">Вилка, уточняем после обследования</div></div>
+        <div class="drow" style="grid-template-columns:1fr 2fr;"><div class="k">Стоимость поддержки</div><div class="v">Отдельной строкой, помесячно; гарантия 3&nbsp;месяца включена</div></div>
+      </div>
+      <div class="note reveal"><p>&rarr; Детальная смета&nbsp;- в&nbsp;приложении.</p><p>&rarr; Лицензия 1С-Битрикс (Бизнес) входит в&nbsp;оценку.</p></div>
+    </div>
+  </section>
+
+  <!-- 14. КОМАНДА -->
+  <section class="slide">
+    <div class="band"><h2>Команда проекта</h2></div>
+    <div class="body">
+      <div class="org reveal center">
+        <div class="obox top">ОТТО БОКК СЕРВИС</div>
+        <div class="oconn"></div>
+        <div class="obox">Руководитель проекта</div>
+        <div class="oconn"></div>
+        <div class="oline" style="width:74%;"></div>
+        <div class="orow" style="margin-top:18px;">
+          <div class="obox">Аналитик</div>
+          <div class="obox">UX/UI + арт-директор</div>
+          <div class="obox">Team-Lead</div>
+          <div class="obox">Контент-менеджер</div>
+        </div>
+        <div class="oconn"></div>
+        <div class="orow">
+          <div class="obox">Frontend</div>
+          <div class="obox">Backend</div>
+          <div class="obox">Тестировщик</div>
+          <div class="obox">DevOps</div>
+        </div>
+      </div>
+      <div class="note reveal" style="text-align:center;">Внутренние QA, DevOps и&nbsp;UX-исследования&nbsp;- то, что отдельно ценит тендер.</div>
+    </div>
+  </section>
+
+  <!-- 15. ПОЧЕМУ QSOFT -->
+  <section class="slide">
+    <div class="cardslide">
+      <div class="lcard reveal"><h2>Почему QSOFT</h2><div class="foot"><p>&rarr; Прямой ответ на&nbsp;раздел 6 тендера.</p></div></div>
+      <div class="rside reveal">
+        <div class="ritem"><div class="h">Собственная служба техподдержки</div><div class="d">Да</div></div>
+        <div class="ritem"><div class="h">DevOps-команда и&nbsp;внутренний QA</div><div class="d">Да</div></div>
+        <div class="ritem"><div class="h">UX-исследования</div><div class="d">Да, отдельная компетенция команды</div></div>
+        <div class="ritem"><div class="h">E-com с&nbsp;оборотом от&nbsp;100&nbsp;млн&nbsp;₽/год</div><div class="d">Да</div></div>
+        <div class="ritem"><div class="h">Международные проекты</div><div class="d">Международные бренды в&nbsp;портфеле: Kia, Unilever, Globus</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 16. КЕЙСЫ -->
+  <section class="slide">
+    <div class="band"><h2>Кейсы</h2></div>
+    <div class="body">
+      <div class="subh reveal" style="margin-bottom:34px;">Опыт в&nbsp;мед-ритейле и&nbsp;в&nbsp;крупном e-com</div>
+      <div class="cards reveal">
+        <div class="ccard">
+          <span class="badge">Мед-ритейл</span>
+          <div><div class="cl">Проект</div><div class="cv">Магнит Аптека</div></div>
+          <div><div class="cl">Чем релевантен</div><div class="cv">Регулируемый медицинский ритейл, ближайший аналог к&nbsp;ТСР</div></div>
+          <div class="expl">Результат&nbsp;- цифры из&nbsp;базы кейсов.</div>
+        </div>
+        <div class="ccard">
+          <span class="badge">Масштаб</span>
+          <div><div class="cl">Проект</div><div class="cv">Globus</div></div>
+          <div><div class="cl">Чем релевантен</div><div class="cv">Крупный e-com, высокая посещаемость и&nbsp;нагрузка</div></div>
+          <div class="expl">Результат&nbsp;- цифры из&nbsp;базы кейсов.</div>
+        </div>
+        <div class="ccard">
+          <span class="badge">Международные бренды</span>
+          <div><div class="cl">Проекты</div><div class="cv">Kia, Unilever</div></div>
+          <div><div class="cl">Чем релевантны</div><div class="cv">Enterprise-проекты международных брендов</div></div>
+          <div class="expl">Результат&nbsp;- цифры из&nbsp;базы кейсов.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 17. О КОМПАНИИ -->
+  <section class="slide">
+    <div class="band"><h2>О компании</h2></div>
+    <div class="body">
+      <div class="center">
+        <ul class="pts reveal">
+          <li>QSOFT&nbsp;- разработка e-commerce и&nbsp;сложных интеграций с&nbsp;учётными системами</li>
+          <li>Команды полного цикла: аналитика, дизайн, разработка, DevOps, QA</li>
+          <li>Долгосрочное сопровождение и&nbsp;развитие платформ после запуска</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 18. КОНТАКТЫ -->
+  <section class="slide">
+    <div class="cover">
+      <h1 class="reveal">Готовы обсудить проект<br>и&nbsp;защитить решение</h1>
+      <div class="sub reveal">+7 (495) 771-7363&nbsp;&nbsp;·&nbsp;&nbsp;info@qsoft.ru<br>Москва, Покровский бульвар, 4/17, стр.1</div>
+    </div>
+    <div class="wm">QSOFT</div>
+  </section>
+
+</div></div>
+
+<script>
+const stage = document.getElementById('stage');
+const slides = [...document.querySelectorAll('.slide')];
+let cur = 0;
+slides.forEach((s,i)=>{
+  const prog = document.createElement('div'); prog.className='progress'; s.appendChild(prog);
+  if(i===0 || i===slides.length-1) return;
+  const c = document.createElement('div'); c.className='chrome';
+  c.innerHTML = `<span>QSOFT · ОТТО БОКК СЕРВИС</span><span>${String(i+1).padStart(2,'0')} / ${String(slides.length).padStart(2,'0')}</span>`;
+  s.appendChild(c);
+});
+function show(n){ cur=Math.max(0,Math.min(slides.length-1,n)); slides.forEach((s,i)=>{ s.classList.toggle('active',i===cur); const p=s.querySelector('.progress'); if(p) p.style.width=((cur+1)/slides.length*100)+'%'; }); }
+document.addEventListener('keydown', e=>{
+  if(['ArrowRight','ArrowDown',' ','PageDown'].includes(e.key)){ e.preventDefault(); show(cur+1); }
+  if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){ e.preventDefault(); show(cur-1); }
+  if(e.key==='Home') show(0); if(e.key==='End') show(slides.length-1);
+});
+document.addEventListener('click', e=>{ if(e.clientX>window.innerWidth/2) show(cur+1); else show(cur-1); });
+function scale(){ stage.style.transform=`scale(${Math.min(window.innerWidth/1920, window.innerHeight/1080)})`; }
+window.addEventListener('resize', scale); scale(); show(0);
+</script>
+</body>
+</html>
